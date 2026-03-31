@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(50)
+  email     String   @unique @db.VarChar(255)
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  notes Note[]
+  likes Like[]
+
+  @@map("users")
+}
+
+model Note {
+  id         String   @id @default(uuid())
+  title      String   @db.VarChar(200)
+  subject    String   @db.VarChar(100)
+  content    String   @default("")
+  fileUrl    String   @default("") @map("file_url")
+  downloads  Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  uploadedBy   User   @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  uploadedById String @map("uploaded_by_id")
+
+  likes Like[]
+
+  @@map("notes")
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  noteId String @map("note_id")
+
+  @@unique([userId, noteId])
+  @@map("likes")
+}
