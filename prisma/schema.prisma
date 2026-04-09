@@ -24,8 +24,12 @@ model Note {
   id         String   @id @default(uuid())
   title      String   @db.VarChar(200)
   subject    String   @db.VarChar(100)
+  /// Extracted plain text from the PDF (used for search + AI)
   content    String   @default("")
+  /// Relative path from project root, e.g. uploads/pdfs/<id>.pdf
   fileUrl    String   @default("") @map("file_url")
+  /// Original filename when uploaded
+  originalFileName String @default("") @map("original_file_name")
   downloads  Int      @default(0)
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")

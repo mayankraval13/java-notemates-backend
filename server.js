@@ -34,8 +34,9 @@ app.use((_req, res) => {
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || "0.0.0.0";
 
-app.listen(PORT, async () => {
+app.listen(PORT, HOST, async () => {
   try {
     await prisma.$connect();
     console.log("PostgreSQL connected via Prisma");
@@ -43,7 +44,7 @@ app.listen(PORT, async () => {
     console.error(`Database connection failed: ${error.message}`);
     process.exit(1);
   }
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server listening on http://${HOST}:${PORT} (use 10.0.2.2:${PORT} from Android emulator)`);
 });
 
 const gracefulShutdown = async () => {

@@ -110,6 +110,15 @@ exports.login = async (req, res, next) => {
   }
 };
 
+// @desc    Log out (JWT is stateless — discard token on the client)
+// @route   POST /api/auth/logout
+exports.logout = async (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Logged out — remove the token from the client",
+  });
+};
+
 // @desc    Get current logged-in user
 // @route   GET /api/auth/me
 exports.getMe = async (req, res, next) => {

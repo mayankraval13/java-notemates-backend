@@ -6,10 +6,22 @@ const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || "Internal Server Error";
 
+  if (err.name === "MulterError") {
+    statusCode = 400;
+    message = err.code === "LIMIT_FILE_SIZE" ? "File too large (max 25MB)" : err.message;
+  }
+
+  if (typeof message === "string" && message === "Only PDF files are allowed") {
+    statusCode = 400;
+  }
+
   // Prisma validation error (missing required fields, type errors)
   if (err instanceof Prisma.PrismaClientValidationError) {
     statusCode = 400;
-    message = "Invalid data provided — check required fields and types";
+    message =
+      process.env.NODE_ENV === "production"
+        ? "Invalid data provided — check required fields and types"
+        : err.message;
   }
 
   // Prisma known request error (constraint violations, not found, etc.)
